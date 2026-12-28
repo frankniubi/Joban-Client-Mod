@@ -25,12 +25,14 @@ public class Networking {
         registerPacket(FareSaverUpdatePacket.class, FareSaverUpdatePacket::new);
         registerPacket(OperatorButtonUpdatePacket.class, OperatorButtonUpdatePacket::new);
         registerPacket(PIDSUpdatePacket.class, PIDSUpdatePacket::new);
+        registerPacket(PlatformBoundUpdatePacket.class, PlatformBoundUpdatePacket::new);
         registerPacket(PIDSProjectorUpdatePacket.class, PIDSProjectorUpdatePacket::new);
         registerPacket(SoundLooperUpdatePacket.class, SoundLooperUpdatePacket::new);
         registerPacket(SubsidyMachineUpdatePacket.class, SubsidyMachineUpdatePacket::new);
 
         // GUI Screen
         registerPacket(ButterflyLightGUIPacket.class, ButterflyLightGUIPacket::new);
+        registerPacket(DepartureTimerGUIPacket.class, DepartureTimerGUIPacket::new);
         registerPacket(FareSaverGUIPacket.class, FareSaverGUIPacket::new);
         registerPacket(OperatorButtonGUIPacket.class, OperatorButtonGUIPacket::new);
         registerPacket(PIDSGUIPacket.class, PIDSGUIPacket::new);

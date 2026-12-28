@@ -1,5 +1,6 @@
 package com.lx862.jcm.mod.render.block;
 
+import com.lx862.jcm.mod.block.entity.PlatformBoundBlockEntity;
 import com.lx862.jcm.mod.config.JCMClientConfig;
 import com.lx862.jcm.mod.data.BlockProperties;
 import com.lx862.jcm.mod.render.RenderHelper;
@@ -11,6 +12,7 @@ import org.mtr.mapping.holder.World;
 import org.mtr.mapping.mapper.BlockEntityExtension;
 import org.mtr.mapping.mapper.BlockEntityRenderer;
 import org.mtr.mapping.mapper.GraphicsHolder;
+import org.mtr.mod.InitClient;
 import org.mtr.mod.block.IBlock;
 
 import javax.annotation.Nonnull;
@@ -41,6 +43,17 @@ public abstract class JCMBlockEntityRenderer<T extends BlockEntityExtension> ext
      * Same as the default block entity render method, but only called in safe condition and when rendering are not disabled
      */
     public abstract void renderCurated(T blockEntity, GraphicsHolder graphicsHolder, World world, BlockState state, BlockPos pos, float tickDelta, int light, int i1);
+
+    /**
+     * @return the platform the block belongs to, or 0 if none is chosen and none is near
+     */
+    protected static long findPlatformId(PlatformBoundBlockEntity blockEntity, BlockPos pos) {
+        if(blockEntity.getPlatformId() != 0) return blockEntity.getPlatformId();
+        long[] platformId = {0};
+        InitClient.findClosePlatform(pos, 5, platform -> platformId[0] = platform.getId());
+        return platformId[0];
+    }
+
     public void rotateToBlockDirection(GraphicsHolder graphicsHolder, T blockEntity) {
         World world = blockEntity.getWorld2();
         if(world != null) {

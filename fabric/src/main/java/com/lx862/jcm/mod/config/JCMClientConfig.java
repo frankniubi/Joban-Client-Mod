@@ -61,7 +61,7 @@ public class JCMClientConfig extends ReflectiveConfig {
 
         @Comment("Whether to enable a camera-lowering feature, togglable via sneaking on vehicles.")
         @Comment("Equivalent to MTR 3's sitting feature.")
-        public final TrackedValue<Boolean> allowCameraLowering = value(true);
+        public final TrackedValue<Boolean> allowCameraLowering = value(false);
 
         @Comment("Whether to enable Frustum Culling for Lifts")
         public final TrackedValue<Boolean> enableLiftFrustumCulling = value(true);

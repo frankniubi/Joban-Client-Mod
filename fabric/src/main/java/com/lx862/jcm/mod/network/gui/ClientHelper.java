@@ -19,6 +19,10 @@ public final class ClientHelper {
 		MinecraftClient.getInstance().openScreen(new Screen(new ButterflyLightScreen(blockPos, secondsToBlink)));
 	}
 
+	public static void openDepartureTimerScreen(BlockPos blockPos) {
+		MinecraftClient.getInstance().openScreen(new Screen(new DepartureTimerScreen(blockPos)));
+	}
+
 	public static void openFareSaverGUIScreen(BlockPos blockPos, String prefix, int discount) {
 		MinecraftClient.getInstance().openScreen(new Screen(new FareSaverScreen(blockPos, prefix, discount)));
 	}

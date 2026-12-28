@@ -5,7 +5,7 @@ import org.mtr.mapping.holder.BlockPos;
 import org.mtr.mapping.holder.BlockState;
 import org.mtr.mapping.holder.CompoundTag;
 
-public class ButterflyLightBlockEntity extends JCMBlockEntityBase {
+public class ButterflyLightBlockEntity extends PlatformBoundBlockEntity {
     private int startBlinkingSeconds = 10;
     public ButterflyLightBlockEntity(BlockPos blockPos, BlockState blockState) {
         super(BlockEntities.BUTTERFLY_LIGHT.get(), blockPos, blockState);

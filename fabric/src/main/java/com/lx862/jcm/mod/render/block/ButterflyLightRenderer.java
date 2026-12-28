@@ -4,7 +4,6 @@ import com.lx862.jcm.mod.Constants;
 import com.lx862.jcm.mod.block.entity.ButterflyLightBlockEntity;
 import com.lx862.jcm.mod.data.BlockProperties;
 import com.lx862.jcm.mod.render.RenderHelper;
-import org.mtr.core.data.Platform;
 import org.mtr.core.operation.ArrivalResponse;
 import org.mtr.core.tool.Utilities;
 import org.mtr.libraries.it.unimi.dsi.fastutil.longs.LongImmutableList;
@@ -14,9 +13,6 @@ import org.mtr.mapping.mapper.GraphicsHolder;
 import org.mtr.mod.InitClient;
 import org.mtr.mod.block.IBlock;
 import org.mtr.mod.data.ArrivalsCacheClient;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class ButterflyLightRenderer extends JCMBlockEntityRenderer<ButterflyLightBlockEntity> {
     private static final Identifier BUTTERFLY_LIGHT_TEXTURE = Constants.id("textures/block/butterfly_light_dotmatrix.png");
@@ -30,12 +26,10 @@ public class ButterflyLightRenderer extends JCMBlockEntityRenderer<ButterflyLigh
         int startBlinkingSeconds = blockEntity.getStartBlinkingSeconds();
         Direction facing = IBlock.getStatePropertySafe(state, BlockProperties.FACING);
 
-        List<Platform> closestPlatforms = new ArrayList<>();
-        InitClient.findClosePlatform(pos, 5, closestPlatforms::add);
-        Platform closestPlatform = !closestPlatforms.isEmpty() ? closestPlatforms.get(0) : null;
-        if (closestPlatform == null) return;
+        long platformId = findPlatformId(blockEntity, pos);
+        if (platformId == 0) return;
 
-        ObjectArrayList<ArrivalResponse> arrivals = ArrivalsCacheClient.INSTANCE.requestArrivals(LongImmutableList.of(closestPlatform.getId()));
+        ObjectArrayList<ArrivalResponse> arrivals = ArrivalsCacheClient.INSTANCE.requestArrivals(LongImmutableList.of(platformId));
         ArrivalResponse firstArrival = Utilities.getElement(arrivals, 0);
         if (firstArrival == null) return;
 

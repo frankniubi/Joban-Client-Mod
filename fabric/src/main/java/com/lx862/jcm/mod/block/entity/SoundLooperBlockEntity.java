@@ -54,16 +54,16 @@ public class SoundLooperBlockEntity extends JCMBlockEntityBase {
         World world = getWorld2();
 
         if(repeatTick > 0 && !soundID.isEmpty() && world != null && !world.isClient() && JCMServerStats.getGameTick() % repeatTick == 0) {
-            boolean emittingRedstonePower = false;
-            for(Direction direction : Direction.values()) {
-                boolean emitting = world.isEmittingRedstonePower(getPos2(), direction);
-                if(emitting) {
-                    emittingRedstonePower = true;
-                    break;
+            if(needRedstone) {
+                boolean emittingRedstonePower = false;
+                for(Direction direction : Direction.values()) {
+                    if(world.isEmittingRedstonePower(getPos2(), direction)) {
+                        emittingRedstonePower = true;
+                        break;
+                    }
                 }
+                if(!emittingRedstonePower) return;
             }
-
-            if(needRedstone && !emittingRedstonePower) return;
 
             final SoundCategory category = SOURCE_LIST[Math.max(0, Math.min(soundCategory, SOURCE_LIST.length-1))];
             final Identifier identifier;

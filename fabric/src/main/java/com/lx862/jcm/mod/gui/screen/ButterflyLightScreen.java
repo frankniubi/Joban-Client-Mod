@@ -14,11 +14,13 @@ import org.mtr.mapping.holder.ClickableWidget;
 import org.mtr.mapping.holder.MutableText;
 
 public class ButterflyLightScreen extends BlockConfigListScreen {
+    private final PlatformPicker platformPicker;
     private long value;
 
     public ButterflyLightScreen(BlockPos blockPos, int startBlinkingSeconds) {
         super(blockPos);
         this.value = startBlinkingSeconds;
+        this.platformPicker = new PlatformPicker(blockPos, this);
     }
 
     @Override
@@ -29,17 +31,17 @@ public class ButterflyLightScreen extends BlockConfigListScreen {
     @Override
     public void addConfigEntries(ListViewWidget listViewWidget) {
         IntegerTextField startBlinkingSecTextField = new IntegerTextField(0, 0, 60, 20, 0, 100000, 10);
+        startBlinkingSecTextField.onChange(newValue -> this.value = newValue);
         startBlinkingSecTextField.setValue(value);
-        startBlinkingSecTextField.onChange(newValue -> {
-            this.value = newValue;
-        });
 
         addChild(new ClickableWidget(startBlinkingSecTextField));
         listViewWidget.add(TextUtil.translatable(TextCategory.GUI, "butterfly_light.countdown"), new MappedWidget(startBlinkingSecTextField));
+        platformPicker.addTo(listViewWidget, this::addChild);
     }
 
     @Override
     public void onSave() {
         Networking.sendPacketToServer(new ButterflyLightUpdatePacket(blockPos, (int) this.value));
+        platformPicker.save();
     }
 }
