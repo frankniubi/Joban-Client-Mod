@@ -7,6 +7,8 @@ import net.fabricmc.fabric.api.resource.ResourcePackActivationType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.option.Perspective;
+import net.minecraft.client.render.Frustum;
+import net.minecraft.client.render.WorldRenderer;
 import org.mtr.mapping.holder.*;
 
 import java.util.ArrayList;
@@ -16,6 +18,12 @@ import java.util.List;
  * Fabric implementation via Yarn mapping
  */
 public class LoaderImplClient {
+    private static volatile Frustum publishedFrustum;
+
+    public static void updatePublishedFrustum(Frustum frustum) {
+        publishedFrustum = frustum;
+    }
+
     public static List<PlayerEntity> getWorldPlayers(ClientWorld world) {
         List<PlayerEntity> players = new ArrayList<>();
         for(AbstractClientPlayerEntity entity : world.data.getPlayers()) {
@@ -42,6 +50,17 @@ public class LoaderImplClient {
     }
 
     public static boolean isFrustumVisible(Box box) {
-        return ((WorldRendererAccessor)MinecraftClient.getInstance().getWorldRendererMapped().data).jsblock$getFrustum().isVisible(box.data);
+        Frustum frustum = publishedFrustum;
+        if (frustum == null) {
+            final MinecraftClient client = MinecraftClient.getInstance();
+            final org.mtr.mapping.holder.WorldRenderer mapped = client == null ? null : client.getWorldRendererMapped();
+            final WorldRenderer raw = mapped == null ? null : mapped.data;
+            if (raw != null) {
+                frustum = ((WorldRendererAccessor) raw).jsblock$getFrustum();
+            }
+        }
+        // Fail open when frustum is not yet initialized so worker-thread culling never NPEs
+        // or hides visible train carriages/lifts.
+        return frustum == null || frustum.isVisible(box.data);
     }
 }

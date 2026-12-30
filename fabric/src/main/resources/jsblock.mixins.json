@@ -38,7 +38,8 @@
     "mtrpatch.VehicleResourceMixin",
     "mtrpatch.VehicleSelectorScreenMixin",
     "mtrpatch.WidgetMapMixin",
-    "mtrpatch.WorldRendererAccessor"
+    "mtrpatch.WorldRendererAccessor",
+    "mtrpatch.WorldRendererFrustumMixin"
   ],
   "injectors": {
     "defaultRequire": 1

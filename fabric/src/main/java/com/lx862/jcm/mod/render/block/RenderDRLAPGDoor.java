@@ -36,11 +36,12 @@ public class RenderDRLAPGDoor<T extends APGDoorDRLBlockEntity> extends BlockEnti
         entity.tick(tickDelta);
 
         final BlockPos blockPos = entity.getPos2();
-        final Direction facing = IBlock.getStatePropertySafe(world, blockPos, BlockPSDAPGDoorBase.FACING);
-        final boolean side = IBlock.getStatePropertySafe(world, blockPos, BlockPSDAPGDoorBase.SIDE) == EnumSide.RIGHT;
-        final boolean half = IBlock.getStatePropertySafe(world, blockPos, BlockPSDAPGDoorBase.HALF) == DoubleBlockHalf.UPPER;
-        final boolean end = IBlock.getStatePropertySafe(world, blockPos, BlockPSDAPGDoorBase.END);
-        final boolean unlocked = IBlock.getStatePropertySafe(world, blockPos, BlockPSDAPGDoorBase.UNLOCKED);
+        final BlockState blockState = world.getBlockState(blockPos);
+        final Direction facing = IBlock.getStatePropertySafe(blockState, BlockPSDAPGDoorBase.FACING);
+        final boolean side = resolveEffectiveSideRight(world, blockPos, blockState, facing);
+        final boolean half = IBlock.getStatePropertySafe(blockState, BlockPSDAPGDoorBase.HALF) == DoubleBlockHalf.UPPER;
+        final boolean end = IBlock.getStatePropertySafe(blockState, BlockPSDAPGDoorBase.END);
+        final boolean unlocked = IBlock.getStatePropertySafe(blockState, BlockPSDAPGDoorBase.UNLOCKED);
         final double open = Math.min(entity.getDoorValue(), type >= 3 ? 0.75F : 1);
 
         final StoredMatrixTransformations storedMatrixTransformations = new StoredMatrixTransformations(0.5 + entity.getPos2().getX(), entity.getPos2().getY(), 0.5 + entity.getPos2().getZ());
@@ -54,7 +55,7 @@ public class RenderDRLAPGDoor<T extends APGDoorDRLBlockEntity> extends BlockEnti
             case 2:
                 if (half) {
                     final Block block = world.getBlockState(blockPos.offset(side ? facing.rotateYClockwise() : facing.rotateYCounterclockwise())).getBlock();
-                    if (block.data instanceof BlockAPGGlass || block.data instanceof BlockAPGGlassEnd) {
+                    if (block.data instanceof BlockAPGGlass || (block.data instanceof BlockPSDAPGGlassEndBase && !(block.data instanceof BlockPSDGlassEnd))) {
                         String textureId = "mtr:textures/block/apg_door_light_" + (open > 0 ? "on" : "off") + ".png";
                         MainRenderer.scheduleRender(new Identifier(textureId), false, open > 0 ? QueuedRenderLayer.LIGHT_TRANSLUCENT : QueuedRenderLayer.EXTERIOR, (graphicsHolderNew, offset) -> {
                             storedMatrixTransformationsLight.transform(graphicsHolderNew, offset);
@@ -97,6 +98,33 @@ public class RenderDRLAPGDoor<T extends APGDoorDRLBlockEntity> extends BlockEnti
     @Override
     public boolean rendersOutsideBoundingBox2(T blockEntity) {
         return true;
+    }
+
+    private static boolean resolveEffectiveSideRight(World world, BlockPos blockPos, BlockState state, Direction facing) {
+        final boolean declaredRight = IBlock.getStatePropertySafe(state, BlockPSDAPGDoorBase.SIDE) == EnumSide.RIGHT;
+        if (state.getBlock().data instanceof TripleHorizontalBlock) {
+            return declaredRight;
+        }
+        final Direction expectedPartnerDir = declaredRight ? facing.rotateYCounterclockwise() : facing.rotateYClockwise();
+        final boolean expectedMatches = isMatchingDoorLeaf(state, world.getBlockState(blockPos.offset(expectedPartnerDir)), facing, false);
+        if (expectedMatches) {
+            return declaredRight;
+        }
+        final boolean oppositeMatches = isMatchingDoorLeaf(state, world.getBlockState(blockPos.offset(expectedPartnerDir.getOpposite())), facing, true);
+        return oppositeMatches ? !declaredRight : declaredRight;
+    }
+
+    private static boolean isMatchingDoorLeaf(BlockState selfState, BlockState candidateState, Direction selfFacing, boolean requireOppositeSide) {
+        if (!selfState.isOf(candidateState.getBlock()) || candidateState.getBlock().data instanceof TripleHorizontalBlock) {
+            return false;
+        }
+        if (IBlock.getStatePropertySafe(candidateState, BlockPSDAPGDoorBase.FACING) != selfFacing) {
+            return false;
+        }
+        if (IBlock.getStatePropertySafe(selfState, BlockPSDAPGDoorBase.HALF) != IBlock.getStatePropertySafe(candidateState, BlockPSDAPGDoorBase.HALF)) {
+            return false;
+        }
+        return !requireOppositeSide || IBlock.getStatePropertySafe(selfState, BlockPSDAPGDoorBase.SIDE) != IBlock.getStatePropertySafe(candidateState, BlockPSDAPGDoorBase.SIDE);
     }
 
     private static class ModelSingleCube extends EntityModelExtension<EntityAbstractMapping> {
